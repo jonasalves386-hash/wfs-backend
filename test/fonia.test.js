@@ -150,7 +150,7 @@ test('cores FONIA no painel: cinza, amarelo, vermelho, azul com equipe e verde n
         arrival('escalado', 'LA1', 3),
         arrival('posicao', 'LA2', 4),
         arrival('critico', 'LA3', 4),
-        arrival('atencao', 'LA4', 12),
+        arrival('atencao', 'LA4', 8),
         arrival('fora', 'LA5', 40),
       ],
     },

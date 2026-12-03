@@ -67,9 +67,10 @@ function selectEligibleArrivals(arrivals, now = new Date()) {
     .map(({ held, ...flight }) => flight);
 }
 
+// Pendente: amarelo <= 10 min, vermelho piscando <= 5 min (vale para todas as linhas).
 function pendingColor(minutes) {
   if (minutes <= 5) return 'red';
-  if (minutes <= 15) return 'yellow';
+  if (minutes <= 10) return 'yellow';
   return 'gray';
 }
 
@@ -79,13 +80,9 @@ function foniaColor(assignment, minutes) {
   return pendingColor(minutes);
 }
 
-// REST.: azul escalado; sem escala, amarelo piscando a <= 5 min, vermelho
-// piscando com o ETA zerado; cinza antes disso.
+// REST.: azul escalado; sem escala, amarelo <= 10 min e vermelho piscando <= 5 min.
 function restColor(status, minutes) {
-  if (status?.assigned) return 'blue';
-  if (minutes <= 0) return 'red';
-  if (minutes <= 5) return 'yellow-blink';
-  return 'gray';
+  return status?.assigned ? 'blue' : pendingColor(minutes);
 }
 
 // ESCADA/CONVEYOR: verde confirmado; pendente amarelo <= 10 min e vermelho

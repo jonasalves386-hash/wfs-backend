@@ -161,9 +161,10 @@ test('cores REST. no frontend: cinza > 5 min, amarelo piscando <= 5, vermelho <=
     eta: new Date(nowMs + minutes * 60000).toISOString(),
     rest: { integrated: true, assigned },
   });
-  assert.equal(PanelRules.restStatus(at(10), nowMs), 'gray');
-  assert.equal(PanelRules.restStatus(at(5), nowMs), 'yellow-blink');
-  assert.equal(PanelRules.restStatus(at(1), nowMs), 'yellow-blink');
+  assert.equal(PanelRules.restStatus(at(11), nowMs), 'gray');
+  assert.equal(PanelRules.restStatus(at(10), nowMs), 'yellow');
+  assert.equal(PanelRules.restStatus(at(5), nowMs), 'red');
+  assert.equal(PanelRules.restStatus(at(1), nowMs), 'red');
   assert.equal(PanelRules.restStatus(at(0), nowMs), 'red');
   assert.equal(PanelRules.restStatus(at(-15), nowMs), 'red');
   assert.equal(PanelRules.restStatus(at(-15, true), nowMs), 'blue');
