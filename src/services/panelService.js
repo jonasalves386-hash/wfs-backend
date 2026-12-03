@@ -42,6 +42,7 @@ function createPanelService(providers, logger = console, {
   const lastValid = {
     fonia: { items: [], at: 0 },
     rest: { items: [], at: 0 },
+    limpeza: { items: [], at: 0 },
     smartFuel: { items: [], at: 0 },
   };
 
@@ -93,15 +94,24 @@ function createPanelService(providers, logger = console, {
     const eligible = selectPanelArrivals(candidates, now, (flight) =>
       fonia.available && holdsForFonia(foniaByOperation.get(flight.id), flight, now, holdEquipment));
 
-    const smartFuel = await enrichment('smartFuel', 'Smart Fuel', providers.smartFuel, () => providers.smartFuel.getStatuses(eligible, now), nowMs);
+    // LIMPEZA só colore; nunca segura voo na tela.
+    const [limpeza, smartFuel] = await Promise.all([
+      enrichment('limpeza', 'Limpeza', providers.limpeza, () => providers.limpeza.getStatuses(eligible, now), nowMs),
+      enrichment('smartFuel', 'Smart Fuel', providers.smartFuel, () => providers.smartFuel.getStatuses(eligible, now), nowMs),
+    ]);
+    const limpezaByOperation = mapBy(limpeza.items, 'operationId');
     const smartFuelByOperation = mapBy(smartFuel.items, 'operationId');
 
     return eligible.map((flight) => {
       const assignment = foniaByOperation.get(flight.id);
       const restStatus = restByKey.get(flight.serviceKey);
       const smartFuelStatus = smartFuelByOperation.get(flight.id);
+      const limpezaStatus = limpezaByOperation.get(flight.id);
       return {
         ...flight,
+        // BOX: o da Fonia (onde a troca de posição é registrada); sem registro
+        // na Fonia, o da Malha SIGA como reserva.
+        box: assignment?.box || flight.box,
         fonia: {
           integrated: fonia.available,
           teamName: assignment?.teamName || '',
@@ -111,6 +121,13 @@ function createPanelService(providers, logger = console, {
         conveyor: {
           integrated: fonia.available,
           ...(assignment?.equipment?.conveyor || { required: null, confirmed: false, label: '' }),
+        },
+        // Voo que a limpeza não conhece fica cinza (sem sinal), nunca alarme.
+        limpeza: {
+          integrated: limpeza.available && limpezaStatus?.found !== false,
+          assigned: Boolean(limpezaStatus?.assigned),
+          completed: Boolean(limpezaStatus?.completed),
+          leaderName: limpezaStatus?.leaderName || '',
         },
         rest: {
           integrated: rest.available && restStatus?.found !== false,

@@ -27,7 +27,7 @@ for (const file of files) {
 }
 
 const html = fs.readFileSync(path.join(frontendRoot, 'index.html'), 'utf8');
-for (const asset of ['style.css', 'config.js', 'panelRules.js', 'logica.js', 'assets/LOGOWFS-COI.png']) {
+for (const asset of ['style.css', 'config.js', 'panelRules.js', 'logica.js', 'assets/logo_coi_data_center.png']) {
   if (!html.includes(asset)) throw new Error(`Asset não referenciado no HTML: ${asset}`);
 }
 

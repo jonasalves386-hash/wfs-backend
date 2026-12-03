@@ -251,3 +251,17 @@ test('voo sem registro na Fonia (ex.: cancelado lá) não trava o painel', async
   const panel = await createPanelService(providers, silent).getPanelFlights(NOW);
   assert.deepEqual(panel.map((flight) => flight.id), ['futuro']);
 });
+
+test('BOX vem da Fonia; sem registro na Fonia usa o da Malha', async () => {
+  const providers = {
+    malha: {
+      getArrivals: async () => [
+        arrival('com-fonia', 'LA30', 10, { box: '305' }),
+        arrival('sem-fonia', 'LA31', 12, { box: '210' }),
+      ],
+    },
+    fonia: providerReturning({ '2026-10-01': [record({ voo: '30', box: '411R' })] }),
+  };
+  const panel = await createPanelService(providers, silent).getPanelFlights(NOW);
+  assert.deepEqual(panel.map((flight) => [flight.id, flight.box]), [['com-fonia', '411R'], ['sem-fonia', '210']]);
+});

@@ -5,6 +5,7 @@ const { MalhaProvider } = require('./MalhaProvider');
 const { RestProvider } = require('./RestProvider');
 const { FoniaProvider } = require('./FoniaProvider');
 const { RestituicaoProvider } = require('./RestituicaoProvider');
+const { LimpezaProvider } = require('./LimpezaProvider');
 const { MockProvider } = require('./MockProvider');
 const { SigaClient } = require('./SigaClient');
 const { WingletClient } = require('./WingletClient');
@@ -63,6 +64,13 @@ function createProviders(env = process.env, logger = console) {
     timeoutMs,
   });
 
+  // LIMPEZA: chegadas narrow do WFS-LIMPEZA (GET {LIMPEZA_API_URL}/chegadas).
+  const limpeza = new LimpezaProvider({
+    url: env.LIMPEZA_API_URL,
+    apiKey: env.LIMPEZA_API_KEY,
+    timeoutMs,
+  });
+
   const wingletClient = new WingletClient({
     baseUrl: env.WINGLET_API_BASE_URL || 'https://winglet.app/api',
     apiKey: env.WINGLET_API_KEY,
@@ -80,10 +88,12 @@ function createProviders(env = process.env, logger = console) {
     fonia: useMock ? mock : realFonia,
     rest: useRestituicao ? restituicao : useRealRest ? realRest : useMock ? mock : new RestProvider(),
     smartFuel,
+    limpeza,
     modes: {
       malha: useMock ? 'mock-explicit' : realMalha.isConfigured() ? 'siga' : 'siga-unconfigured',
       fonia: useMock ? 'mock-explicit' : realFonia.isConfigured() ? 'api' : 'nao-integrada',
       rest: restMode,
+      limpeza: limpeza.isConfigured() ? 'api' : 'nao-integrada',
       smartFuel: smartFuel.isConfigured() ? 'winglet' : 'winglet-unconfigured',
     },
   };

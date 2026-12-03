@@ -55,6 +55,8 @@ function adaptFoniaRecord(record) {
     flightNumber,
     prefix: normalizeCode(record.prefixo),
     sta: timestamp(record.sta),
+    // BOX mantido pela Fonia (chegada_box, com o registro de troca de posição).
+    box: text(record.box),
     escalado,
     teamName: escalado ? teamName || 'ESCALADO' : '',
     // Botão "na posição" apertado; iniciada/finalizada implicam que a equipe já chegou.
@@ -196,6 +198,8 @@ class FoniaProvider {
     const records = (await Promise.all(dates.map((date) => this.getEscalados(date)))).flat();
     return arrivals.map((flight) => {
       const record = findRecord(records, flight);
+      // A regra da escada usa o BOX da Fonia quando houver.
+      const positioned = record?.box ? { ...flight, box: record.box } : flight;
       return {
         operationId: flight.id,
         leg: 'ARRIVAL',
@@ -203,8 +207,9 @@ class FoniaProvider {
         found: Boolean(record),
         teamName: record?.teamName || '',
         inPosition: Boolean(record?.inPosition),
+        box: record?.box || '',
         // Sem registro na Fonia não há como saber escada/conveyor: sem sinal.
-        equipment: record ? withStairsRule(record.equipment, flight) : null,
+        equipment: record ? withStairsRule(record.equipment, positioned) : null,
       };
     });
   }
