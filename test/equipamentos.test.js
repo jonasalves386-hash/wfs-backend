@@ -62,7 +62,7 @@ function service(equipmentFor, holdEquipment = true) {
         operationId: flight.id, teamName: 'ALFA - T1', inPosition: true, equipment: equipmentFor(flight),
       })),
     },
-  }, silent, { holdEquipment });
+  }, silent, { holdEquipment, equipmentSignals: true });
 }
 
 test('escada ou conveyor obrigatório sem confirmação trava o voo; confirmado libera', async () => {
@@ -148,4 +148,18 @@ test('trava de escada/conveyor desligada (padrão): alerta, mas não segura o vo
   }), false).getPanelFlights(NOW);
   assert.deepEqual(panel.map((flight) => flight.id), ['futuro']);
   assert.equal(panel[0].conveyor.required, true);
+});
+
+test('ESCADA/CONVEYOR desligados por padrão: linhas cinza (integrated=false)', async () => {
+  const panel = await createPanelService({
+    malha: { getArrivals: async () => [{ id: 'v', flightNumber: 'LA1', chocksOn: false, gateOpen: false, rawStatus: 'O',
+      eta: new Date(NOW.getTime() + 3 * 60000).toISOString() }] },
+    fonia: { isConfigured: () => true, getAssignments: async (flights) => flights.map((flight) => ({
+      operationId: flight.id, teamName: 'ALFA - T1', inPosition: true,
+      equipment: { stairs: { required: true, confirmed: false }, conveyor: { required: true, confirmed: false, label: '' } } })) },
+  }, silent, { equipmentSignals: false }).getPanelFlights(NOW);
+  const nowMs = NOW.getTime();
+  assert.equal(panel[0].stairs.integrated, false);
+  assert.equal(PanelRules.equipmentStatus(panel[0].stairs, panel[0], nowMs), 'gray');
+  assert.equal(PanelRules.equipmentStatus(panel[0].conveyor, panel[0], nowMs), 'gray');
 });

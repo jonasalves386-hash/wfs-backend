@@ -38,6 +38,9 @@ function isIntegrated(provider) {
 function createPanelService(providers, logger = console, {
   maxEnrichmentAgeMs = ENRICHMENT_MAX_AGE_MS,
   holdEquipment = process.env.EQUIPMENT_HOLD === 'on',
+  // ESCADA/CONVEYOR: sinalização desligada por padrão (linhas cinza). Liga com
+  // EQUIPMENT_SIGNALS=on no .env, sem mexer no código.
+  equipmentSignals = process.env.EQUIPMENT_SIGNALS === 'on',
 } = {}) {
   const lastValid = {
     fonia: { items: [], at: 0 },
@@ -117,9 +120,12 @@ function createPanelService(providers, logger = console, {
           teamName: assignment?.teamName || '',
           inPosition: Boolean(assignment?.inPosition),
         },
-        stairs: { integrated: fonia.available, ...(assignment?.equipment?.stairs || { required: null, confirmed: false }) },
+        stairs: {
+          integrated: fonia.available && equipmentSignals,
+          ...(assignment?.equipment?.stairs || { required: null, confirmed: false }),
+        },
         conveyor: {
-          integrated: fonia.available,
+          integrated: fonia.available && equipmentSignals,
           ...(assignment?.equipment?.conveyor || { required: null, confirmed: false, label: '' }),
         },
         // Voo que a limpeza não conhece fica cinza (sem sinal), nunca alarme.

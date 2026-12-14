@@ -74,9 +74,15 @@ function pendingColor(minutes) {
   return 'gray';
 }
 
+// FONIA: verde na posição; azul escalada. Com o tempo zerado, equipe escalada
+// que ainda não marcou "na posição" pisca vermelho (com o nome) para cobrar a
+// sinalização. Traslado não tem "na posição" e fica azul.
 function foniaColor(assignment, minutes) {
   if (assignment?.teamName && assignment.inPosition) return 'green';
-  if (assignment?.teamName) return 'blue';
+  if (assignment?.teamName) {
+    const traslado = /^TRASLADO\b/i.test(String(assignment.teamName).trim());
+    return !traslado && minutes <= 0 ? 'red' : 'blue';
+  }
   return pendingColor(minutes);
 }
 

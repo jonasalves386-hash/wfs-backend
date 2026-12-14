@@ -265,3 +265,16 @@ test('BOX vem da Fonia; sem registro na Fonia usa o da Malha', async () => {
   const panel = await createPanelService(providers, silent).getPanelFlights(NOW);
   assert.deepEqual(panel.map((flight) => [flight.id, flight.box]), [['com-fonia', '411R'], ['sem-fonia', '210']]);
 });
+
+test('FONIA: escalada sem na posição com tempo zerado pisca vermelho com o nome; traslado fica azul', () => {
+  const nowMs = NOW.getTime();
+  const at = (minutes, fonia) => ({ eta: new Date(nowMs + minutes * 60000).toISOString(), fonia: { integrated: true, ...fonia } });
+  assert.equal(PanelRules.foniaStatus(at(1, { teamName: 'ALFA - T1', inPosition: false }), nowMs), 'blue');
+  assert.equal(PanelRules.foniaStatus(at(0, { teamName: 'ALFA - T1', inPosition: false }), nowMs), 'red');
+  assert.equal(PanelRules.foniaStatus(at(-15, { teamName: 'ALFA - T1', inPosition: false }), nowMs), 'red');
+  assert.equal(PanelRules.foniaStatus(at(-15, { teamName: 'ALFA - T1', inPosition: true }), nowMs), 'green');
+  assert.equal(PanelRules.foniaStatus(at(-15, { teamName: 'TRASLADO', inPosition: false }), nowMs), 'blue');
+  const { foniaColor } = require('../src/domain/panelRules');
+  assert.equal(foniaColor({ teamName: 'ALFA - T1', inPosition: false }, 0), 'red');
+  assert.equal(foniaColor({ teamName: 'TRASLADO', inPosition: false }, -5), 'blue');
+});
